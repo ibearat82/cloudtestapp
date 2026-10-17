@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Purchase Orders')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('orders')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Purchase Orders</h1>
+        <a class="btn btn-primary" th:href="@{/orders/new}"><i class="bi bi-plus-lg me-1"></i>New PO</a>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr><th>PO #</th><th>Vendor</th><th>Order Date</th><th>Description</th><th class="text-end">Amount</th><th>Status</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="7" class="text-center text-muted py-4">No purchase orders yet.</td>
+                </tr>
+                <tr th:each="o : ${orders}">
+                    <td class="fw-semibold" th:text="${o.poNumber}">PO</td>
+                    <td><a th:href="@{/vendors/{id}(id=${o.vendor.id})}" th:text="${o.vendor.name}">Vendor</a></td>
+                    <td th:text="${#temporals.format(o.orderDate, 'MMM d, yyyy')}">Date</td>
+                    <td th:text="${o.description}">Desc</td>
+                    <td class="text-end" th:text="${'$' + #numbers.formatDecimal(o.amount, 1, 'COMMA', 2, 'POINT')}">$0</td>
+                    <td><th:block th:replace="~{fragments/layout :: status(${o.status})}"></th:block></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/orders/{id}/edit(id=${o.id})}">
+                            <i class="bi bi-pencil"></i> Edit</a>
+                        <form class="d-inline" th:action="@{/orders/{id}/delete(id=${o.id})}" method="post"
+                              onsubmit="return confirm('Delete this purchase order?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

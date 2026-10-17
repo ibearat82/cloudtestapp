@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+
+<main class="container">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 mb-1">Purchasing Dashboard</h1>
+            <p class="text-muted mb-0">Track vendors and the purchase orders placed with them.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-dark" th:href="@{/vendors/new}"><i class="bi bi-plus-lg me-1"></i>Add Vendor</a>
+            <a class="btn btn-primary" th:href="@{/orders/new}"><i class="bi bi-plus-lg me-1"></i>New PO</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <div class="stat-label">Vendors</div>
+                <div class="stat-value" th:text="${vendorCount}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <div class="stat-label">Purchase Orders</div>
+                <div class="stat-value" th:text="${orderCount}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <div class="stat-label">Open POs</div>
+                <div class="stat-value" th:text="${openCount}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <div class="stat-label">Open PO Value</div>
+                <div class="stat-value" th:text="${'$' + #numbers.formatDecimal(openTotal, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <strong>Recent Purchase Orders</strong>
+            <a th:href="@{/orders}" class="small">View all</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr><th>PO #</th><th>Vendor</th><th>Date</th><th class="text-end">Amount</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(recentOrders)}">
+                    <td colspan="5" class="text-center text-muted py-4">No purchase orders yet.</td>
+                </tr>
+                <tr th:each="o : ${recentOrders}">
+                    <td><a th:href="@{/orders/{id}/edit(id=${o.id})}" th:text="${o.poNumber}">PO-1</a></td>
+                    <td><a th:href="@{/vendors/{id}(id=${o.vendor.id})}" th:text="${o.vendor.name}">Vendor</a></td>
+                    <td th:text="${#temporals.format(o.orderDate, 'MMM d, yyyy')}">Date</td>
+                    <td class="text-end" th:text="${'$' + #numbers.formatDecimal(o.amount, 1, 'COMMA', 2, 'POINT')}">$0</td>
+                    <td><th:block th:replace="~{fragments/layout :: status(${o.status})}"></th:block></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
