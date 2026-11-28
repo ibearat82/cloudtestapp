@@ -35,14 +35,12 @@ public class VendorController {
 
     @GetMapping
     public String list(Model model) {
-        logger.info("Entering VendorController.list()");
         model.addAttribute("vendors", vendorService.findAll());
         return "vendors/list";
     }
 
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model, RedirectAttributes redirect) {
-        logger.info("Entering VendorController.detail() id={}", id);
         return vendorService.findById(id)
                 .map(vendor -> {
                     model.addAttribute("vendor", vendor);
@@ -54,14 +52,12 @@ public class VendorController {
 
     @GetMapping("/new")
     public String createForm(Model model) {
-        logger.info("Entering VendorController.createForm()");
         model.addAttribute("vendor", new Vendor());
         return "vendors/form";
     }
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model, RedirectAttributes redirect) {
-        logger.info("Entering VendorController.editForm() id={}", id);
         return vendorService.findById(id)
                 .map(vendor -> {
                     model.addAttribute("vendor", vendor);
@@ -73,7 +69,6 @@ public class VendorController {
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("vendor") Vendor vendor, BindingResult result,
                        RedirectAttributes redirect) {
-        logger.info("Entering VendorController.save() {}", vendor);
         if (result.hasErrors()) {
             logger.warn("VendorController.save() validation failed: {} errors", result.getErrorCount());
             return "vendors/form";
@@ -87,7 +82,6 @@ public class VendorController {
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirect) {
-        logger.info("Entering VendorController.delete() id={}", id);
         if (vendorService.delete(id)) {
             redirect.addFlashAttribute("success", "Vendor was deleted.");
         } else {
@@ -98,7 +92,7 @@ public class VendorController {
     }
 
     private String notFound(RedirectAttributes redirect, Long id) {
-        logger.warn("Vendor id={} not found", id);
+        logger.warn("VendorController.notFound() vendor id={} not found", id);
         redirect.addFlashAttribute("error", "Vendor not found.");
         return "redirect:/vendors";
     }

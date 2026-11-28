@@ -74,6 +74,18 @@
             </exclusions>
         </dependency>
 
+        <!-- Spring AOP: used by the LoggingInterceptor (interceptor design pattern) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- Logging: SLF4J API with Log4J2 underneath -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

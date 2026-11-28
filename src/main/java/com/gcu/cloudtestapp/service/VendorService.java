@@ -28,22 +28,17 @@ public class VendorService {
     }
 
     public List<Vendor> findAll() {
-        logger.info("Entering VendorService.findAll()");
         List<Vendor> vendors = vendorRepository.findAllByOrderByNameAsc();
-        logger.info("Exiting VendorService.findAll() with {} vendors", vendors.size());
         return vendors;
     }
 
     public Optional<Vendor> findById(Long id) {
-        logger.info("Entering VendorService.findById() id={}", id);
         Optional<Vendor> vendor = vendorRepository.findById(id);
-        logger.info("Exiting VendorService.findById() found={}", vendor.isPresent());
         return vendor;
     }
 
     @Transactional
     public Vendor save(Vendor vendor) {
-        logger.info("Entering VendorService.save() {}", vendor);
         if (vendor.getId() != null) {
             // Keep the original created date when editing
             vendorRepository.findById(vendor.getId())
@@ -53,7 +48,6 @@ public class VendorService {
             vendor.setState(vendor.getState().trim().toUpperCase());
         }
         Vendor saved = vendorRepository.save(vendor);
-        logger.info("Exiting VendorService.save() saved id={}", saved.getId());
         return saved;
     }
 
@@ -68,14 +62,12 @@ public class VendorService {
      */
     @Transactional
     public boolean delete(Long id) {
-        logger.info("Entering VendorService.delete() id={}", id);
         long poCount = purchaseOrderRepository.countByVendorId(id);
         if (poCount > 0) {
             logger.warn("VendorService.delete() blocked: vendor id={} has {} purchase orders", id, poCount);
             return false;
         }
         vendorRepository.deleteById(id);
-        logger.info("Exiting VendorService.delete() deleted id={}", id);
         return true;
     }
 

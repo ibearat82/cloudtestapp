@@ -45,7 +45,6 @@ public class PurchaseOrderController {
 
     @GetMapping
     public String list(Model model) {
-        logger.info("Entering PurchaseOrderController.list()");
         model.addAttribute("orders", purchaseOrderService.findAll());
         return "orders/list";
     }
@@ -53,7 +52,6 @@ public class PurchaseOrderController {
     @GetMapping("/new")
     public String createForm(@RequestParam(required = false) Long vendorId, Model model,
                              RedirectAttributes redirect) {
-        logger.info("Entering PurchaseOrderController.createForm() vendorId={}", vendorId);
         if (vendorService.count() == 0) {
             redirect.addFlashAttribute("error", "Add a vendor before creating a purchase order.");
             return "redirect:/vendors/new";
@@ -70,7 +68,6 @@ public class PurchaseOrderController {
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Model model, RedirectAttributes redirect) {
-        logger.info("Entering PurchaseOrderController.editForm() id={}", id);
         return purchaseOrderService.findById(id)
                 .map(order -> {
                     model.addAttribute("order", order);
@@ -86,7 +83,6 @@ public class PurchaseOrderController {
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("order") PurchaseOrder order, BindingResult result,
                        Model model, RedirectAttributes redirect) {
-        logger.info("Entering PurchaseOrderController.save() {}", order);
         if (purchaseOrderService.isPoNumberTaken(order.getPoNumber(), order.getId())) {
             result.rejectValue("poNumber", "duplicate", "That PO number is already in use");
         }
@@ -104,7 +100,6 @@ public class PurchaseOrderController {
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes redirect) {
-        logger.info("Entering PurchaseOrderController.delete() id={}", id);
         purchaseOrderService.delete(id);
         redirect.addFlashAttribute("success", "Purchase order was deleted.");
         return "redirect:/orders";
